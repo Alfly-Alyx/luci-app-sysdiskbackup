@@ -8,7 +8,7 @@ LUCI_PKGARCH:=all
 PKG_NAME:=luci-app-sysdiskbackup
 PKG_VERSION:=1.2.0
 PKG_RELEASE:=6
-PKG_LICENSE:=GPL-3.0-or-later
+PKG_LICENSE:=MIT
 PKG_LICENSE_FILES:=LICENSE
 
 define Build/Prepare/luci-app-sysdiskbackup
