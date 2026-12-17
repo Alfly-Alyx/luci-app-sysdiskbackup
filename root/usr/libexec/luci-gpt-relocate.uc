@@ -1,6 +1,6 @@
 #!/usr/bin/ucode
 
-// SPDX-License-Identifier: GPL-3.0-or-later
+// SPDX-License-Identifier: MIT
 // Relocate the secondary GPT structures to the end of a truncated raw image.
 
 import { open, stat } from 'fs';
