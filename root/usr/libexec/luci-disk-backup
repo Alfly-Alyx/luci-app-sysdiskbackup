@@ -1,6 +1,6 @@
 #!/bin/sh
 
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Creates a raw, flashable image of the active OpenWrt system disk.
 
 STATE_DIR="/tmp/luci-disk-backup"
