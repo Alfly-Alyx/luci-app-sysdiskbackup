@@ -1,61 +1,64 @@
 # luci-app-sysdiskbackup
 
-Paquet LuCI pour OpenWrt 25.12 et versions ultérieures utilisant `apk`. Il crée,
-à la racine d’un stockage USB monté, une image brute restaurable du disque
-système actif.
+**English** | [Français](README.fr.md)
 
-## Fonctions
+LuCI package for OpenWrt 25.12 and later releases using `apk`. It creates a
+restorable raw image of the active system disk at the root of a mounted USB
+storage device.
 
-- détection du disque physique qui porte `/rom`, `/overlay` et `/` ;
-- association automatique des volumes virtuels OpenWrt `fit0` et `fitrw` à
-  leur support physique grâce au `rootdisk` du Device Tree ;
-- choix manuel du disque source dans LuCI si l’association automatique reste
-  impossible, avec une saisie libre du nom du disque si l’énumération ne
-  retourne aucune proposition ;
-- mode automatique recommandé et possibilité permanente de forcer un disque
-  source physique depuis LuCI ;
-- refus si le système actif s’étend sur plusieurs disques ;
-- détection des destinations par leur véritable chemin matériel USB dans
-  `/sys`, pas uniquement par leur nom `/dev/sdX` ;
-- refus du disque source comme destination ;
-- vérification du montage en lecture-écriture et de l’espace libre, avec une
-  marge de sécurité de 16 Mio ;
-- découpage automatique sur FAT32 en fichiers de 2 Gio, accompagné de scripts
-  Windows et Linux/macOS permettant de reconstituer l’image brute sans
-  reformater ni écraser les fichiers déjà présents ;
-- copie des secteurs d’amorçage et des partitions jusqu’à la fin de la dernière
-  partition, sans copier l’espace non partitionné restant ;
-- conservation d’une marge de 1 Mio et reconstruction autonome de l’en-tête
-  GPT de secours lorsque l’image est raccourcie, sans dépendance à `sgdisk` ;
-- progression globale, pourcentage, temps écoulé, temps restant estimé, débit
-  d’écriture, annulation et état depuis LuCI ;
-- création d’un fichier `.sha256` à côté de l’image `.img`.
+## Features
 
-## Limites importantes
+- detection of the physical disk that holds `/rom`, `/overlay` and `/`;
+- automatic mapping of the OpenWrt virtual volumes `fit0` and `fitrw` to
+  their physical medium using the Device Tree `rootdisk`;
+- manual selection of the source disk in LuCI when automatic mapping is not
+  possible, with free-text entry of the disk name if enumeration returns no
+  candidates;
+- recommended automatic mode, with the permanent option to force a physical
+  source disk from LuCI;
+- refusal when the active system spans several disks;
+- detection of destinations by their real USB hardware path in `/sys`, not
+  only by their `/dev/sdX` name;
+- refusal of the source disk as a destination;
+- check that the destination is mounted read-write and has enough free space,
+  with a 16 MiB safety margin;
+- automatic splitting into 2 GiB files on FAT32, together with Windows and
+  Linux/macOS scripts that rebuild the raw image without reformatting or
+  overwriting files already present;
+- copy of the boot sectors and partitions up to the end of the last partition,
+  without copying the remaining unpartitioned space;
+- 1 MiB trailing margin and self-contained rebuild of the backup GPT header
+  when the image is shortened, without depending on `sgdisk`;
+- overall progress, percentage, elapsed time, estimated remaining time, write
+  throughput, cancellation and status from LuCI;
+- creation of a `.sha256` file next to the `.img` image.
 
-Une image brute faite pendant que le système écrit sur son disque est
-« cohérente après incident », mais ce n’est pas un instantané atomique. Le
-script appelle `sync` avant la copie ; il est néanmoins recommandé d’éviter
-tout changement de configuration pendant l’opération. Pour une garantie
-maximale, démarrer un système de secours et cloner le disque démonté.
+The LuCI interface is available in English and French.
 
-Les stockages NAND bruts, MTD, UBI/UBIFS, les ensembles RAID, les volumes
-device-mapper complexes et les systèmes répartis sur plusieurs disques sont
-refusés : un fichier `.img` écrit par Rufus ou Balena Etcher n’est pas un moyen
-de restauration fiable pour ces organisations.
+## Important limitations
 
-Les disques à secteurs logiques natifs de 4 Kio sont également refusés. Une
-image brute n’encode pas la taille logique des secteurs et ne peut donc pas être
-garantie portable vers un support classique à secteurs logiques de 512 octets.
+A raw image taken while the system is writing to its disk is
+"crash-consistent", but it is not an atomic snapshot. The script calls `sync`
+before copying; it is nevertheless recommended to avoid any configuration
+change during the operation. For maximum assurance, boot a rescue system and
+clone the unmounted disk.
 
-« Dernier secteur utilisé » signifie ici la fin de la dernière partition utile.
-Réduire jusqu’au dernier bloc de fichier réellement alloué nécessiterait de
-réduire le système de fichiers et la partition hors ligne ; tronquer simplement
-à ce bloc produirait une image corrompue ou non portable.
+Raw NAND storage, MTD, UBI/UBIFS, RAID sets, complex device-mapper volumes and
+systems spread over several disks are refused: an `.img` file written by Rufus
+or Balena Etcher is not a reliable restore method for these layouts.
 
-## Construction avec le SDK OpenWrt 25.12+
+Disks with native 4 KiB logical sectors are also refused. A raw image does not
+encode the logical sector size and therefore cannot be guaranteed to be
+portable to a standard medium with 512-byte logical sectors.
 
-Placer ce dossier dans un feed ou dans `package/luci-app-sysdiskbackup`, puis :
+"Last used sector" here means the end of the last useful partition. Shrinking
+down to the last file block actually allocated would require shrinking the
+filesystem and the partition offline; simply truncating at that block would
+produce a corrupted or non-portable image.
+
+## Building with the OpenWrt 25.12+ SDK
+
+Place this folder in a feed or in `package/luci-app-sysdiskbackup`, then:
 
 ```sh
 ./scripts/feeds update -a
@@ -64,44 +67,53 @@ make menuconfig
 make package/luci-app-sysdiskbackup/compile V=s
 ```
 
-Le paquet généré porte l’extension `.apk`. Il est indépendant de l’architecture
-(`noarch` dans les APK OpenWrt 25+) et convient notamment aux cartes SD et à
-l’eMMC (`mmcblk`) du Banana Pi R3, y compris son agencement FIT OpenWrt 25.
-Sur le routeur :
+The generated package has the `.apk` extension. It is architecture-independent
+(`noarch` in OpenWrt 25+ APKs) and is suitable in particular for the SD card
+and eMMC (`mmcblk`) of the Banana Pi R3, including its OpenWrt 25 FIT layout.
+On the router:
 
 ```sh
 apk add --allow-untrusted ./luci-app-sysdiskbackup-*.apk
-# Facultatif si LuCI est utilisé en français :
+# Optional, if LuCI is used in French:
 apk add --allow-untrusted ./luci-i18n-sysdiskbackup-fr-*.apk
 /etc/init.d/rpcd restart
 ```
 
-Ouvrir ensuite **Système → Image système**. Le périphérique USB doit déjà être
-monté en lecture-écriture, par exemple depuis **Système → Points de montage**.
+Then open **System → System image**. The USB device must already be mounted
+read-write, for example from **System → Mount Points**.
 
-## Restauration
+## Restoring
 
-Pour une sauvegarde découpée sur FAT32 sous Windows, copier le fichier
-`*-merge-windows.cmd` et toutes les parties `*.partNNN` dans un même dossier sur
-un disque NTFS ou exFAT, puis double-cliquer sur le script. L’image `.img` est
-créée automatiquement dans ce dossier. Le script reste ouvert, vérifie la
-présence de toutes les parties, refuse d’écraser un fichier existant et affiche
-le SHA-256 à comparer. Il contrôle aussi le système de fichiers et l’espace libre
-avant de commencer ; sur FAT32, il demande de copier le script et les morceaux
-vers un dossier NTFS ou exFAT.
+For a backup split on FAT32, on Windows, copy the `*-merge-windows.cmd` file
+and every `*.partNNN` part into the same folder on an NTFS or exFAT drive, then
+double-click the script. The `.img` image is created automatically in that
+folder. The script stays open, checks that every part is present, refuses to
+overwrite an existing file and displays the SHA-256 to compare. It also checks
+the filesystem and free space before starting; on FAT32, it asks you to copy
+the script and the parts to an NTFS or exFAT folder.
 
-Sur macOS, copier le fichier `*-merge-macos.command` et toutes les parties
-`*.partNNN` dans un même dossier APFS, HFS+ ou exFAT, puis double-cliquer sur le
-fichier `.command`. Le script bloque également FAT32 avant toute copie, crée
-l’image dans son propre dossier et vérifie automatiquement son SHA-256.
+On macOS, copy the `*-merge-macos.command` file and every `*.partNNN` part into
+the same APFS, HFS+ or exFAT folder, then double-click the `.command` file. The
+script also blocks FAT32 before any copy, creates the image in its own folder
+and verifies its SHA-256 automatically.
 
-Vérifier d’abord le fichier d’intégrité :
+On Linux, run `*-merge-linux.sh` with the path of the final image as its
+argument:
+
+```sh
+sh openwrt-*.img-merge-linux.sh /path/on/a/suitable/filesystem/openwrt.img
+```
+
+The reassembly scripts generated on the USB device display their messages in
+English.
+
+First check the integrity file:
 
 ```sh
 sha256sum -c openwrt-*.img.sha256
 ```
 
-Écrire ensuite le fichier `.img` avec Balena Etcher, Rufus en mode image DD, ou
-`dd`. Le support cible doit être au moins aussi grand que le fichier image. Au
-premier démarrage, agrandir la dernière partition et son système de fichiers si
-l’on souhaite utiliser tout l’espace supplémentaire du nouveau support.
+Then write the `.img` file with Balena Etcher, Rufus in DD image mode, or
+`dd`. The target medium must be at least as large as the image file. On first
+boot, grow the last partition and its filesystem if you want to use all the
+extra space of the new medium.
