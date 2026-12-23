@@ -79,7 +79,7 @@ function statusMessage(status) {
 	case 'gpt': return _('Relocating the backup GPT header');
 	case 'checksum': return _('Calculating the SHA-256 checksum');
 	case 'finalize': return _('Finalizing the image');
-	default: return status.message || _('Idle');
+	default: return status.message ? _(status.message) : _('Idle');
 	}
 }
 
@@ -301,7 +301,7 @@ return view.extend({
 
 		for (const destination of destinations) {
 			const splitSuffix = destination.split ? ' — %s'.format(_('FAT32 split files')) : '';
-			const name = '%s — %s — %s free%s'.format(destination.device, destination.description, formatBytes(destination.free_bytes), splitSuffix);
+			const name = _('%s — %s — %s free%s').format(destination.device, destination.description, formatBytes(destination.free_bytes), splitSuffix);
 			if (destination.eligible) {
 				if (!selected)
 					selected = destination.token;

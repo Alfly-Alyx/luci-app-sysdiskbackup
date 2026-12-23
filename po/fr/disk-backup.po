@@ -367,3 +367,21 @@ msgstr "L’image est cohérente comme après une coupure, mais ce n’est pas u
 
 msgid "No USB storage device was detected. Connect one, then refresh this page."
 msgstr "Aucun stockage USB n’a été détecté. Branchez-en un, puis actualisez cette page."
+
+msgid "No backup has been started"
+msgstr "Aucune sauvegarde n’a été lancée"
+
+msgid "%s — %s — %s free%s"
+msgstr "%s — %s — %s libres%s"
+
+msgid "Unable to detect the system disk"
+msgstr "Impossible de détecter le disque système"
+
+msgid "Unsupported command"
+msgstr "Commande non prise en charge"
+
+msgid "Unable to start backend"
+msgstr "Impossible de lancer le programme de sauvegarde"
+
+msgid "Invalid backend response"
+msgstr "Réponse invalide du programme de sauvegarde"

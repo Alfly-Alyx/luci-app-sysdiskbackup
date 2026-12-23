@@ -156,3 +156,21 @@ msgstr ""
 
 msgid "The image parts are complete, but the restore instructions could not be written"
 msgstr ""
+
+msgid "No backup has been started"
+msgstr ""
+
+msgid "%s — %s — %s free%s"
+msgstr ""
+
+msgid "Unable to detect the system disk"
+msgstr ""
+
+msgid "Unsupported command"
+msgstr ""
+
+msgid "Unable to start backend"
+msgstr ""
+
+msgid "Invalid backend response"
+msgstr ""
