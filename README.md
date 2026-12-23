@@ -74,10 +74,13 @@ On the router:
 
 ```sh
 apk add --allow-untrusted ./luci-app-sysdiskbackup-*.apk
-# Optional, if LuCI is used in French:
-apk add --allow-untrusted ./luci-i18n-sysdiskbackup-fr-*.apk
 /etc/init.d/rpcd restart
 ```
+
+Since 1.2.0-r7, the published package, built with `build-apk.sh`, already
+includes French: no separate language package is needed. Only the `make` command
+above still puts French in a separate `luci-i18n-sysdiskbackup-fr` package, to
+be installed as well if LuCI is used in French.
 
 Then open **System → System image**. The USB device must already be mounted
 read-write, for example from **System → Mount Points**.
