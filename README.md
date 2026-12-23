@@ -77,8 +77,8 @@ apk add --allow-untrusted ./luci-app-sysdiskbackup-*.apk
 /etc/init.d/rpcd restart
 ```
 
-Since 1.2.0-r7, the published package, built with `build-apk.sh`, already
-includes French: no separate language package is needed. Only the `make` command
+The published package, built with `build-apk.sh`, already includes French:
+no separate language package is needed. Only the `make` command
 above still puts French in a separate `luci-i18n-sysdiskbackup-fr` package, to
 be installed as well if LuCI is used in French.
 
